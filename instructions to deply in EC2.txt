@@ -1,0 +1,82 @@
+Local → Build Docker Image → Push → EC2(install docker) → Run Container
+STEP 1: FILES
+
+STEP 2: Build Docker Image (Local)
+docker build -t ids-model .
+
+STEP 3: Push Image to Registry
+ Amazon ECR
+🔹 3.1 Create Repository (AWS Console)
+Go to ECR
+Create repo → ids-model
+🔹 3.2 Login to ECR
+aws ecr get-login-password --region your-region \
+| docker login --username AWS --password-stdin your-account-id.dkr.ecr.region.amazonaws.com
+🔹 3.3 Tag Image
+docker tag ids-model your-ecr-url/ids-model
+🔹 3.4 Push
+docker push your-ecr-url/ids-model
+
+STEP 4: Launch EC2 Instance
+🔹 Choose:
+OS: Amazon Linux / Ubuntu
+Instance: t2.micro (free tier)
+Open ports:
+22 (SSH)
+5000 (API)
+
+STEP 5: Connect to EC2
+ssh -i your-key.pem ec2-user@your-public-ip
+
+STEP 6: Install Docker in EC2
+sudo yum update -y
+sudo yum install docker -y
+sudo service docker start
+sudo usermod -aG docker ec2-user
+
+👉 Logout & login again
+
+STEP 7: Pull Image from ECR
+aws ecr get-login-password --region your-region \
+| docker login --username AWS --password-stdin your-ecr-url
+
+docker pull your-ecr-url/ids-model
+
+STEP 8: Run Container
+docker run -d -p 5000:5000 your-ecr-url/ids-model
+
+STEP 9: Access API
+
+👉 Open in browser:
+
+http://your-ec2-ip:5000
+
+STEP 10: Test API
+curl -X POST http://your-ec2-ip:5000/predict \
+-H "Content-Type: application/json" \
+-d '{"proto":"tcp","service":"http","state":"FIN", ... }'
+
+REAL INDUSTRY ADD-ONS (IMPORTANT)
+🔹 1️⃣ Use Nginx (Reverse Proxy)
+Handles traffic
+Improves performance
+🔹 2️⃣ Use Load Balancer
+
+👉 AWS ELB
+
+User → Load Balancer → Multiple EC2 → Containers
+🔹 3️⃣ Auto Scaling
+Add/remove EC2 automatically
+🔹 4️⃣ Logging & Monitoring
+CloudWatch
+
+FULL REAL-WORLD ARCHITECTURE
+Client
+   ↓
+Load Balancer
+   ↓
+EC2 Instances (Docker Containers)
+   ↓
+Flask API (Model)
+   ↓
+Prediction
