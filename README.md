@@ -5,7 +5,7 @@ Architected an intrusion detection system leveraging XGBoost as a baseline model
 ## 🔍 Overview
 
 This project presents a ** Intrusion Detection System (IDS)** that use **Machine Learning (XGBoost)** to detect network attacks in real time.
-The system is designed for **high accuracy, low latency**, and is deployed on **edge devices** for efficient real-time monitoring.
+The system is designed for **high accuracy, low latency**, and is deployed for efficient real-time monitoring.
 
 ---
 
@@ -17,7 +17,7 @@ The system is designed for **high accuracy, low latency**, and is deployed on **
 * 📦 End-to-end ML pipeline (preprocessing + model)
 * 🌐 REST API using Flask
 * 🐳 Dockerized deployment
-* 💻 Edge deployment (Raspberry Pi / Jetson Nano)
+* 💻 Deployment
 
 ---
 
